@@ -1,0 +1,402 @@
+---
+title: "The Psychology of Coffee Preferences"
+subtitle: "The Role of Sensory Perception and Subjective Expertise in Consumer Choice"
+author: "András Hoffer"
+lang: en
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    code_folding: show
+editor_options: 
+  chunk_output_type: console
+---
+
+<style>
+body, .main-container {font-size:19px; line-height:1.6; color:#192e31; max-width:980px}
+h1,h2,h3 {color:#064e49; line-height:1.25}
+pre,code {font-size:1em; white-space:pre-wrap; overflow-wrap:anywhere}
+pre {padding:1em; background:#f2f6f5; font-size:17px}
+pre code {font-size:inherit}
+table {border-collapse:collapse; width:100%; margin:1em 0}
+th,td {padding:.45em; border-bottom:1px solid #879e9c}
+th {background:#164f4c; color:white}
+caption {color:#183d39;font-weight:bold;text-align:left}
+img {max-width:100%; height:auto}
+a {color:#005a77;text-decoration:underline}
+</style>
+
+```{r setup, echo=TRUE, message=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(tidyverse)
+```
+
+# 1. Introduction
+
+As someone who does not particularly enjoy bitter coffee and would not consider himself a coffee expert, I have often wondered why some people enjoy flavours that others find unpleasant. Do experienced coffee drinkers genuinely develop different taste preferences over time, or might their preferences also be shaped by their expectations and identification with coffee culture? This personal curiosity motivated the present project.
+
+Coffee preferences may depend not only on the sensory characteristics of coffee but also on consumers' previous experiences and familiarity with different types of coffee. In the present project, we investigate whether perceived bitterness, perceived acidity and self-reported coffee expertise are associated with coffee preferences.
+
+The data were obtained from the 2023 Great American Coffee Taste Test, in which participants tasted and evaluated four different coffee samples (A, B, C and D).
+
+Although all four samples are included in the exploratory data analysis, the statistical models focus on the direct choice between coffee A and coffee D. This choice was assessed separately from the individual preference ratings.
+
+The main research question is whether subjective coffee expertise provides additional information about coffee choice beyond perceived differences in bitterness and acidity. We also investigate whether expertise moderates the relationship between perceived bitterness and coffee choice.
+
+# 2. Data preparation
+## 2.1 Data import
+
+```{r data_import}
+# Import data from TidyTuesday
+url <- "https://raw.githubusercontent.com/rfordatascience/tidytuesday/refs/heads/main/data/2024/2024-05-14/coffee_survey.csv"
+
+coffee_raw <- read_csv(url,
+                      na = c("", "NA"),
+                      show_col_types = FALSE)
+```
+
+```{r}
+# Check the dimensions of the dataset
+dim(coffee_raw)
+
+# Check for missing and duplicated IDs
+sum(is.na(coffee_raw$submission_id))
+sum(duplicated(coffee_raw$submission_id))
+```
+
+The [TidyTuesday dataset](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-05-14)
+contains `r nrow(coffee_raw)` observations
+and `r ncol(coffee_raw)` variables.
+
+Each row represents one survey submission.
+
+## 2.2 Data selection and coding error checks
+
+```{r data_selection}
+# Select variables relevant to the analysis
+coffee_data <- coffee_raw %>%
+  select(submission_id, age, expertise,
+         prefer_ad, prefer_overall,
+         ends_with("_personal_preference"),
+         ends_with("_bitterness"),
+         ends_with("_acidity"))
+
+dim(coffee_data)
+glimpse(coffee_data)
+summary(coffee_data)
+
+coffee_data %>%
+  count(prefer_ad)
+
+coffee_data %>%
+  count(prefer_overall)
+```
+
+```{r coding_errors}
+# Check for invalid coffee ratings
+coffee_data %>%
+  pivot_longer(
+    cols = starts_with("coffee_"),
+    names_to = "variable",
+    values_to = "rating"
+  ) %>%
+  filter(!is.na(rating),
+         !rating %in% 1:5)
+
+# Check for invalid expertise ratings
+coffee_data %>%
+  filter(!is.na(expertise),
+         !expertise %in% 1:10)
+```
+
+All non-missing coffee ratings and expertise scores were within their expected ranges and corresponded to valid scale values. No invalid response categories or missing or duplicated submission IDs were identified. Therefore, no coding corrections were necessary. Missing values were retained at this stage.
+
+## 2.3 Coding of categorical variables
+
+```{r variable_coding}
+# Convert categorical variables into factors
+coffee_data <- coffee_data %>%
+  mutate(
+    prefer_ad = factor(prefer_ad,
+      levels = c("Coffee A", "Coffee D")),
+    prefer_overall = factor(prefer_overall,
+      levels = c("Coffee A", "Coffee B",
+                 "Coffee C", "Coffee D"))
+  )
+
+glimpse(coffee_data)
+
+levels(coffee_data$prefer_ad)
+levels(coffee_data$prefer_overall)
+```
+
+## 2.4 Creating variables for statistical modelling
+
+To examine the direct choice between coffees A and D, a binary outcome variable was created, with 1 representing the choice of coffee A and 0 representing the choice of coffee D.
+
+Difference scores were calculated for perceived bitterness and acidity by subtracting the rating of coffee D from the corresponding rating of coffee A. Positive values indicate that coffee A was perceived as more bitter or acidic, whereas negative values indicate the opposite. A value of zero indicates equal ratings.
+
+```{r}
+# Create variables for logistic regression
+coffee_model <- coffee_data %>%
+  mutate(
+    choice_a = if_else(prefer_ad == "Coffee A", 1, 0),
+    bitterness_diff = coffee_a_bitterness - coffee_d_bitterness,
+    acidity_diff = coffee_a_acidity - coffee_d_acidity
+  )
+
+# Select variables required for the models
+coffee_model <- coffee_model %>%
+  select(submission_id, choice_a, bitterness_diff,
+         acidity_diff, expertise)
+
+glimpse(coffee_model)
+summary(coffee_model)
+
+coffee_model %>%
+  count(choice_a)
+```
+
+## 2.5 Missing data handling
+
+```{r}
+# Examine missing values
+colSums(is.na(coffee_model))
+
+# Retain complete cases for regression models
+coffee_clean <- coffee_model %>%
+  drop_na(choice_a, bitterness_diff,
+          acidity_diff, expertise)
+
+dim(coffee_clean)
+colSums(is.na(coffee_clean))
+
+coffee_clean %>%
+  count(choice_a)
+
+nrow(coffee_model) - nrow(coffee_clean)
+```
+
+Complete-case analysis was used to ensure that all
+regression models were fitted to the same sample.
+
+Of the original `r nrow(coffee_model)` observations,
+`r nrow(coffee_model) - nrow(coffee_clean)` were excluded
+due to missing values, resulting in a final analytical
+sample of `r nrow(coffee_clean)` participants.
+
+# 3. Exploratory data analysis
+## 3.1 Personal preference ratings
+
+The exploratory data analysis first examines preference and sensory ratings for all four coffee samples using all available valid responses. Subsequently, the associations between coffee choice, perceived sensory differences and self-rated expertise are explored using the complete-case sample prepared for the regression analyses.
+
+```{r}
+# Reshape preference ratings into long format
+coffee_preferences <- coffee_data %>%
+  select(submission_id,
+         ends_with("_personal_preference")) %>%
+  pivot_longer(
+    cols = -submission_id,
+    names_to = "coffee",
+    values_to = "preference"
+  )
+
+# Simplify coffee labels
+coffee_preferences <- coffee_preferences %>%
+  mutate(coffee = str_remove(coffee, "coffee_"),
+         coffee = str_remove(coffee, "_personal_preference"),
+         coffee = str_to_upper(coffee))
+
+# Calculate descriptive statistics for each coffee
+preference_summary <- coffee_preferences %>%
+  group_by(coffee) %>%
+  summarise(
+    n = sum(!is.na(preference)),
+    mean = mean(preference, na.rm = TRUE),
+    sd = sd(preference, na.rm = TRUE),
+    median = median(preference, na.rm = TRUE)
+  )
+
+knitr::kable(
+  preference_summary,
+  digits = 2,
+  caption = "Table 1. Descriptive statistics of personal preference ratings"
+)
+```
+
+```{r}
+# Calculate the distribution of preference ratings
+preference_distribution <- coffee_preferences %>%
+  drop_na(preference) %>%
+  count(coffee, preference) %>%
+  group_by(coffee) %>%
+  mutate(percentage = n / sum(n) * 100) %>%
+  ungroup()
+
+ggplot(preference_distribution,
+       aes(x = factor(preference),
+           y = percentage,
+           fill = coffee)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c(
+    "A" = "#C87D41",
+    "B" = "#E6BD83",
+    "C" = "#87B9AE",
+    "D" = "#21665E")) +
+  theme_minimal() +
+  labs(title = "Distribution of coffee preference ratings",
+       x = "Preference rating (1–5)",
+       y = "Percentage of valid ratings (%)",
+       fill = "Coffee")
+```
+
+Although coffees A and D received similar mean preference ratings, their distributions differed considerably. Coffee A was most frequently rated 4, whereas coffee D received the highest proportions of both the lowest and the highest possible ratings. This suggests that coffee D was more polarising among participants. In contrast, coffees B and C showed remarkably similar preference distributions.
+
+## 3.2 Overall coffee preference
+
+```{r}
+# Calculate the proportion of votes for each coffee
+overall_preference <- coffee_data %>%
+  drop_na(prefer_overall) %>%
+  count(prefer_overall) %>%
+  mutate(percentage = n / sum(n) * 100)
+
+knitr::kable(
+  overall_preference,
+  digits = 2,
+  caption = "Table 2. Overall coffee preferences"
+)
+
+# Visualise overall coffee preferences
+ggplot(overall_preference,
+       aes(x = prefer_overall,
+           y = percentage,
+           fill = prefer_overall)) +
+  geom_col(width = 0.65) +
+  scale_fill_manual(values = c(
+    "Coffee A" = "#C87D41",
+    "Coffee B" = "#E6BD83",
+    "Coffee C" = "#87B9AE",
+    "Coffee D" = "#21665E")) +
+    geom_text(aes(label = paste0(round(percentage, 1), "%")),
+            vjust = -0.5) +
+  expand_limits(y = 40) +
+  theme_minimal() +
+  theme(legend.position = "none") +
+  labs(title = "Overall coffee preference",
+       x = "Coffee sample",
+       y = "Percentage of valid votes (%)")
+```
+
+Coffee D was the most frequently selected favourite, receiving 36.7% of all valid votes, whereas the remaining three coffees received remarkably similar proportions (approximately 21% each). Interestingly, despite being the most polarising coffee in terms of individual preference ratings, coffee D was also the most popular overall. This further illustrates how similar mean preference ratings can conceal substantial differences in individual preferences.
+
+## 3.3 Perceived bitterness and acidity
+
+```{r}
+# Reshape sensory ratings into long format
+sensory_ratings <- coffee_data %>%
+  select(submission_id,
+         ends_with("_bitterness"),
+         ends_with("_acidity")) %>%
+  pivot_longer(
+    cols = -submission_id,
+    names_to = c(NA, "coffee", "attribute"),
+    names_sep = "_",
+    values_to = "rating"
+  )
+
+# Simplify labels
+sensory_ratings <- sensory_ratings %>%
+  mutate(coffee = str_to_upper(coffee),
+         attribute = str_to_title(attribute))
+
+glimpse(sensory_ratings)
+```
+
+```{r}
+# Calculate relative frequencies
+sensory_distribution <- sensory_ratings %>%
+  drop_na(rating) %>%
+  count(coffee, attribute, rating) %>%
+  group_by(coffee, attribute) %>%
+  mutate(percentage = n / sum(n) * 100) %>%
+  ungroup()
+
+# Visualise sensory ratings for each coffee
+ggplot(sensory_distribution,
+       aes(x = factor(rating),
+           y = percentage,
+           fill = attribute)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ coffee, ncol = 2) +
+    scale_fill_manual(values = c(
+    "Bitterness" = "#874019",
+    "Acidity" = "#00665E")) +
+  theme_minimal() +
+  labs(title = "Perceived bitterness and acidity",
+       x = "Perceived intensity (1–5)",
+       y = "Percentage of valid ratings (%)",
+       fill = "Sensory attribute")
+```
+
+Coffees A and D were generally perceived as less bitter and more acidic than coffees B and C. Coffee D also tended to receive higher acidity ratings than coffee A, while their bitterness distributions were relatively similar. Interestingly, coffees A and D also received the highest mean preference ratings. This raises the question of whether individual differences in perceived bitterness and acidity are associated with coffee choice, which will be examined in the subsequent regression analyses.
+
+## 3.4 Coffee choice by self-rated expertise
+
+```{r}
+# Summarize coffee choice by expertise level
+expertise_choice_summary <- coffee_clean %>%
+  mutate(
+    expertise = factor(expertise, levels = 1:10),
+    chosen_coffee = if_else(choice_a == 1, "Coffee A", "Coffee D")
+  ) %>%
+  count(expertise, chosen_coffee) %>%
+  group_by(expertise) %>%
+  mutate(percent = 100 * n / sum(n)) %>%
+  ungroup()
+
+knitr::kable(
+  expertise_choice_summary,
+  digits = 2,
+  caption = "Table 3. Coffee choice by self-rated expertise"
+)
+```
+
+```{r}
+ggplot(expertise_choice_summary,
+       aes(x = expertise, y = percent, fill = chosen_coffee)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = c(
+    "Coffee A" = "#C87D41",
+    "Coffee D" = "#21665E")) +
+  labs(
+    title = "Coffee choice by self-rated expertise",
+    x = "Self-rated coffee expertise (1–10)",
+    y = "Percentage of respondents (%)",
+    fill = "Chosen coffee"
+  ) +
+  scale_y_continuous(limits = c(0, 100)) +
+  theme_minimal()
+```
+
+An interesting pattern emerged when coffee choice was examined across different levels of self-rated expertise. Participants with lower expertise scores tended to prefer coffee A, whereas those with higher expertise scores increasingly preferred coffee D. This suggests that subjective expertise may be associated with coffee choice and could partly account for the differences in individual coffee preferences observed earlier. However, these descriptive results do not account for differences in perceived bitterness and acidity, which will be considered in the subsequent regression models. Also, the proportions observed at the highest expertise levels should be interpreted with caution due to the relatively small number of respondents in these groups.
+
+## 3.5 Spearman's rank correlations
+
+```{r}
+# Calculate Spearman's rank correlations
+correlation_matrix <- coffee_clean %>%
+  select(choice_a, bitterness_diff,
+         acidity_diff, expertise) %>%
+  cor(method = "spearman")
+
+knitr::kable(
+  correlation_matrix,
+  digits = 3,
+  caption = "Table 4. Spearman's rank correlation matrix"
+)
+```
+
+Spearman's rank correlations were calculated to explore the bivariate associations between the model variables. Perceived differences in bitterness and acidity, as well as self-rated expertise, showed weak negative associations with the choice of coffee A. Correlations between the predictors were also weak, suggesting no substantial pairwise associations. Given the binary nature of the outcome variable, these correlations were used for exploratory purposes only. The hypotheses will be formally tested using binary logistic regression.
+
+
