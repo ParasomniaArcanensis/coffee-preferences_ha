@@ -186,9 +186,10 @@ due to missing values, resulting in a final analytical
 sample of `r nrow(coffee_clean)` participants.
 
 # 3. Exploratory data analysis
-## 3.1 Personal preference ratings
 
 The exploratory data analysis first examines preference and sensory ratings for all four coffee samples using all available valid responses. Subsequently, the associations between coffee choice, perceived sensory differences and self-rated expertise are explored using the complete-case sample prepared for the regression analyses.
+
+## 3.1 Personal preference ratings
 
 ```{r}
 # Reshape preference ratings into long format
@@ -399,4 +400,398 @@ knitr::kable(
 
 Spearman's rank correlations were calculated to explore the bivariate associations between the model variables. Perceived differences in bitterness and acidity, as well as self-rated expertise, showed weak negative associations with the choice of coffee A. Correlations between the predictors were also weak, suggesting no substantial pairwise associations. Given the binary nature of the outcome variable, these correlations were used for exploratory purposes only. The hypotheses will be formally tested using binary logistic regression.
 
+# 4. Hypotheses and statistical modelling
+
+Based on the research questions introduced earlier, four hypotheses were formulated.
+
+**H1:** The greater the perceived bitterness of coffee A relative to coffee D, the lower the odds of choosing coffee A.
+
+**H2:** The perceived difference in acidity between coffees A and D is associated with coffee choice.
+
+**H3:** Including self-rated coffee expertise improves model fit beyond perceived differences in bitterness and acidity.
+
+**H4:** Self-rated coffee expertise moderates the association between perceived bitterness differences and coffee choice.
+
+Since the outcome variable is binary, logistic regression is used to test these hypotheses. Three nested models are fitted to the same analytical sample to examine the additional contribution of expertise and its interaction with perceived bitterness. All statistical tests are conducted at a significance level of 0.05, using two-sided tests where applicable.
+
+## 4.1 Model 1 – Sensory characteristics
+
+```{r}
+# Fit a binary logistic regression model
+model_1 <- glm(
+  choice_a ~ bitterness_diff + acidity_diff,
+  data = coffee_clean,
+  family = binomial(link = "logit")
+)
+
+summary(model_1)
+
+# Calculate odds ratios and 95% Wald confidence intervals
+model_1_results <- broom::tidy(model_1) %>%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_1_results <- model_1_results %>%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %>%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_1_results,
+  digits = 3,
+  caption = "Table 5. Logistic regression results for Model 1"
+)
+```
+
+Both perceived bitterness and acidity differences were significantly associated with coffee choice. A one-point increase in the bitterness difference was associated with 25.6% lower odds of choosing coffee A, holding the acidity difference constant (OR = 0.744, 95% CI [0.706, 0.784], p < 0.001).
+
+Similarly, a one-point increase in the acidity difference was associated with 20.8% lower odds of choosing coffee A, holding the bitterness difference constant (OR = 0.792, 95% CI [0.753, 0.834], p < 0.001).
+
+Thus, the results of Model 1 support both H1 and H2.
+
+
+## 4.2 Model 2 – Subjective expertise
+
+```{r}
+# Add self-rated expertise to the first model
+model_2 <- glm(
+  choice_a ~ bitterness_diff + acidity_diff + expertise,
+  data = coffee_clean,
+  family = binomial(link = "logit")
+)
+
+summary(model_2)
+
+# Compare the two nested models
+anova(model_1, model_2, test = "Chisq")
+
+# Calculate odds ratios and 95% Wald confidence intervals
+model_2_results <- broom::tidy(model_2) %>%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_2_results <- model_2_results %>%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %>%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_2_results,
+  digits = 3,
+  caption = "Table 6. Logistic regression results for Model 2"
+)
+```
+
+Self-rated coffee expertise was a significant predictor of coffee choice after controlling for perceived differences in bitterness and acidity. A one-point increase in self-rated expertise was associated with approximately 11% lower odds of choosing coffee A (OR = 0.890, 95% CI [0.859, 0.921], p < 0.001).
+
+The regression coefficients for bitterness and acidity differences remained largely unchanged after including expertise, and both predictors remained statistically significant.
+
+The likelihood ratio test indicated that including self-rated expertise significantly improved model fit compared with Model 1 (χ²(1) = 45.04, p < 0.001). The AIC also decreased from 4968.81 to 4925.77. These results support H3, suggesting that subjective expertise provides additional information about coffee choice beyond perceived sensory differences.
+
+## 4.3 Model 3 – Moderation
+
+```{r}
+# Include the interaction between bitterness and expertise
+model_3 <- glm(
+  choice_a ~ bitterness_diff * expertise + acidity_diff,
+  data = coffee_clean,
+  family = binomial(link = "logit")
+)
+
+summary(model_3)
+
+# Test whether the interaction improves model fit
+anova(model_2, model_3, test = "Chisq")
+
+# Calculate odds ratios and 95% Wald confidence intervals
+model_3_results <- broom::tidy(model_3) %>%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_3_results <- model_3_results %>%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %>%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_3_results,
+  digits = 3,
+  caption = "Table 7. Logistic regression results for Model 3"
+)
+```
+
+To investigate whether self-rated coffee expertise moderates the association between perceived bitterness differences and coffee choice, an interaction term was added to Model 2.
+
+The interaction between bitterness difference and expertise was not statistically significant (B = −0.016, OR = 0.984, 95% CI [0.959, 1.010], p = 0.231). Furthermore, the likelihood ratio test indicated that including the interaction did not significantly improve model fit compared with Model 2 (χ²(1) = 1.43, p = 0.2315).
+
+Therefore, H4 was not supported. Although self-rated expertise was associated with coffee choice, there was insufficient evidence that it moderated the association between perceived bitterness differences and coffee choice on the log-odds scale.
+
+## 4.4 Model comparison and selection
+
+```{r}
+# Compare model fit and complexity
+model_comparison <- tibble(
+  Model = c("Model 1", "Model 2", "Model 3"),
+  Predictors = c(2, 3, 4),
+  Deviance = c(deviance(model_1),
+               deviance(model_2),
+               deviance(model_3)),
+  AIC = c(AIC(model_1),
+          AIC(model_2),
+          AIC(model_3))
+)
+
+# Calculate McFadden's pseudo-R-squared
+model_comparison <- model_comparison %>%
+  mutate(
+    McFadden_R2 = 1 - Deviance / model_1$null.deviance,
+    Delta_AIC = AIC - min(AIC)
+  )
+
+knitr::kable(
+  model_comparison,
+  digits = 3,
+  caption = "Table 8. Comparison of logistic regression models"
+)
+```
+
+Among the three primary models, Model 2 had the lowest AIC (4925.768), indicating a better balance between model fit and complexity than Model 1. Although Model 3 had a slightly lower residual deviance, its AIC was marginally higher than that of Model 2.
+
+Given the small difference in AIC and the non-significant interaction term, Model 2 was selected as the more parsimonious model for further evaluation.
+
+McFadden's pseudo-R² increased from 0.036 in Model 1 to 0.045 in Model 2, indicating a modest improvement in model fit. Overall, these values suggest that perceived sensory differences and subjective expertise alone provide limited information about coffee choice.
+
+
+# 5. Model evaluation
+
+## 5.1 Multicollinearity
+
+```{r}
+# Assess multicollinearity among predictors
+vif_results <- car::vif(model_2)
+
+vif_results
+```
+
+All variance inflation factors (VIFs) were close to 1, ranging from 1.001 to 1.041. Therefore, multicollinearity among the predictors was not considered a concern.
+
+## 5.2 Linearity of the logit
+
+```{r}
+# Add quadratic terms to assess logit linearity
+model_quadratic <- glm(
+  choice_a ~ bitterness_diff + acidity_diff + expertise +
+    I(bitterness_diff^2) +
+    I(acidity_diff^2) +
+    I(expertise^2),
+  data = coffee_clean,
+  family = binomial(link = "logit")
+)
+
+# Compare linear and quadratic specifications
+anova(model_2, model_quadratic, test = "Chisq")
+
+summary(model_quadratic)
+```
+
+The addition of quadratic terms significantly improved model fit compared with Model 2 (χ²(3) = 11.53, p = 0.009). The quadratic terms for bitterness difference (p = 0.010) and expertise (p = 0.028) were statistically significant, whereas the quadratic term for acidity difference was not (p = 0.761).
+
+These findings suggest that the assumption of linearity of the logit may not be fully satisfied. The quadratic model also had a lower AIC than Model 2 (4920.24 vs. 4925.77).
+
+Therefore, a sensitivity analysis was conducted to examine whether accounting for these nonlinear relationships would change the conclusions regarding H3 and H4.
+
+## 5.3 Sensitivity analysis
+
+First, both the linear and quadratic terms of expertise were removed from the quadratic model to assess whether expertise still contributed significantly to model fit after accounting for nonlinear sensory relationships.
+
+```{r}
+# Remove both expertise terms
+model_quadratic_no_expertise <- update(
+  model_quadratic,
+  . ~ . - expertise - I(expertise^2)
+)
+
+anova(model_quadratic_no_expertise,
+      model_quadratic, test = "Chisq")
+```
+
+Including the linear and quadratic terms of expertise significantly improved model fit (χ²(2) = 46.24, p < 0.001). Thus, H3 remained supported after accounting for nonlinear relationships.
+
+
+Next, the interaction between bitterness difference and expertise was added to the quadratic model to examine whether accounting for nonlinear relationships affected the original moderation result.
+
+```{r}
+# Retest the interaction while accounting for nonlinearity
+model_quadratic_interaction <- update(
+  model_quadratic,
+  . ~ . + bitterness_diff:expertise
+)
+
+anova(model_quadratic,
+      model_quadratic_interaction, test = "Chisq")
+```
+
+The addition of the interaction term did not significantly improve model fit (χ²(1) = 1.51, p = 0.219). Therefore, H4 remained unsupported.
+
+Although the quadratic specification provided a better fit, the conclusions regarding H3 and H4 remained unchanged. The original models were retained for reporting the primary hypothesis tests, while the quadratic models provided a sensitivity analysis addressing the detected nonlinearity.
+
+## 5.4 Residual diagnostics and influential observations
+
+```{r}
+# Calculate standardized deviance residuals
+std_residuals <- rstandard(model_2, type = "deviance")
+
+summary(std_residuals)
+
+# Identify potentially unusual observations
+sum(abs(std_residuals) > 2)
+sum(abs(std_residuals) > 3)
+
+# Create a data frame for residual diagnostics
+residual_data <- tibble(
+  fitted_probability = fitted(model_2),
+  residual = std_residuals
+)
+
+ggplot(residual_data,
+       aes(x = fitted_probability, y = residual)) +
+  geom_point(alpha = 0.3, color = "#21665E") +
+  geom_hline(yintercept = c(-2, 2),
+             linetype = "dashed", color = "red") +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  theme_minimal() +
+  labs(
+    title = "Standardized deviance residuals",
+    x = "Fitted probability",
+    y = "Standardized deviance residual"
+  )
+```
+
+The standardized deviance residuals showed the characteristic two-band pattern expected for a binary outcome. Only two observations had absolute standardized residuals greater than 2, and none exceeded 3. Therefore, the residual diagnostics did not indicate any particularly extreme discrepancies between observed and fitted outcomes.
+
+```{r}
+# Calculate Cook's distances
+cook_values <- cooks.distance(model_2)
+
+cook_threshold <- 4 / nrow(coffee_clean)
+
+summary(cook_values)
+
+sum(cook_values > cook_threshold)
+max(cook_values)
+```
+
+Using the conventional threshold of 4/n, 86 observations (2.31% of the analytical sample) were identified as potentially influential. However, the maximum Cook's distance was relatively small (0.00369).
+
+To assess the sensitivity of the regression coefficients to these observations, Model 2 was refitted after temporarily excluding the flagged cases.
+
+```{r}
+# Temporarily exclude potentially influential observations
+coffee_sensitivity <- coffee_clean %>%
+  filter(cook_values <= cook_threshold)
+
+# Refit Model 2
+model_2_sensitivity <- update(
+  model_2,
+  data = coffee_sensitivity
+)
+
+# Compare regression coefficients
+influence_comparison <- tibble(
+  Predictor = names(coef(model_2)),
+  Full_sample = unname(coef(model_2)),
+  Reduced_sample = unname(coef(model_2_sensitivity))
+)
+
+knitr::kable(
+  influence_comparison,
+  digits = 3,
+  caption = "Table 9. Sensitivity to influential observations"
+)
+```
+
+After excluding the 86 potentially influential observations, all three regression coefficients remained negative. However, their absolute magnitudes increased by approximately 20–44%, suggesting that the estimated strength of the associations was sensitive to these observations, although their direction remained unchanged.
+
+Since there was no evidence that the flagged observations represented invalid data, and their exclusion could introduce bias, all observations were retained in the primary analysis. The estimated magnitude of the associations should nevertheless be interpreted with caution.
+
+## 5.5 Independence of observations and model convergence
+
+As verified during data preparation, no duplicate submission identifiers were present in the dataset. Although each participant evaluated multiple coffees, the regression models were fitted to participant-level data using difference scores. Each submission therefore contributed only one observation to the analysis. Independence between participants was assumed.
+
+```{r}
+# Check convergence of the fitted models
+model_1$converged
+model_2$converged
+model_3$converged
+model_quadratic$converged
+
+# Examine the range of fitted probabilities
+range(fitted(model_2))
+```
+
+All four models converged successfully. The fitted probabilities of Model 2 ranged from 0.098 to 0.889, with no extreme values close to zero or one. These findings did not indicate obvious numerical estimation problems.
+
+## 5.6 Summary of model evaluation
+
+The diagnostic analyses revealed no substantial concerns regarding multicollinearity, extreme residuals or model convergence. However, evidence of nonlinearity was found, and the magnitude of the regression coefficients was sensitive to potentially influential observations.
+
+Sensitivity analyses showed that the conclusions regarding H3 and H4 remained unchanged after accounting for nonlinear relationships. Although excluding potentially influential observations strengthened the estimated associations, their direction remained unchanged.
+
+The original models and the full analytical sample were therefore retained for reporting the primary results, with the identified limitations taken into consideration when interpreting the findings.
+
+
+# 6. Discussion
+
+## 6.1 Interpretation of findings
+
+The aim of this project was to investigate how subjective sensory perception and self-rated coffee expertise are associated with coffee preferences.
+
+The results supported the first two hypotheses. Participants were less likely to choose coffee A when they perceived it as more bitter or more acidic relative to coffee D. These findings suggest that both sensory characteristics play a role in coffee choice.
+
+However, coffee preferences did not appear to be associated with sensory perception alone. Participants with higher self-rated expertise were more likely to choose coffee D, even after controlling for perceived differences in bitterness and acidity. This finding raises the possibility that previous experience, learned preferences, expectations or familiarity with coffee culture may also contribute to consumer preferences.
+
+Contrary to the moderation hypothesis, there was insufficient evidence that expertise modified the relationship between perceived bitterness differences and coffee choice on the log-odds scale. This suggests that the association between expertise and coffee choice may not be explained by a different sensitivity to perceived bitterness, at least within the tested model.
+
+Interestingly, the exploratory analysis also revealed that coffee D was both the most frequently preferred coffee overall and the coffee with the most polarized preference ratings. Together with the association between expertise and coffee choice, this finding highlights the subjective and potentially experience-dependent nature of consumer preferences.
+
+Nevertheless, the relatively low McFadden's pseudo-R² values suggest that the factors examined in this project provide only a partial account of coffee preferences.
+
+## 6.2 Limitations
+
+Several limitations should be considered when interpreting the findings of this project.
+
+First, the dataset was based on voluntary participation in a coffee tasting event. Participants may therefore have been more interested in coffee than the general population, limiting the generalizability of the findings.
+
+Second, coffee expertise was measured through self-report rather than an objective assessment of knowledge or tasting ability. Self-rated expertise may reflect not only actual experience but also confidence, self-perception or identification with coffee culture. The present analysis could not distinguish between these possibilities.
+
+Third, the observational nature of the data does not allow causal conclusions to be drawn. Although subjective expertise was associated with coffee choice, it remains unclear whether greater expertise shapes coffee preferences or whether existing preferences contribute to the development of expertise.
+
+Fourth, the sensory ratings and expertise scores were treated as numerical variables, implicitly assuming that the intervals between response categories were comparable. Furthermore, using difference scores did not allow the separate contributions of the absolute sensory ratings of coffees A and D to be examined.
+
+Fifth, the analysis was restricted to complete cases. If participants with missing data differed systematically from those included in the analysis, this may have introduced selection bias.
+
+Finally, the diagnostic analyses identified departures from logit linearity and sensitivity of the regression coefficients to potentially influential observations. Although the sensitivity analyses supported the robustness of several conclusions, the estimated strength of the associations should be interpreted with caution.
+
+Future research could incorporate objective measures of coffee expertise, previous exposure to different coffee varieties, expectations and social identity to better understand the psychological mechanisms underlying coffee preferences.
+
+## 6.3 Conclusion
+
+The present analysis suggests that coffee preferences are associated with both subjective sensory perception and self-rated expertise. While perceived differences in bitterness and acidity were significant predictors of coffee choice, subjective expertise provided additional explanatory value beyond these sensory characteristics. However, the hypothesized moderating role of expertise was not supported.
+
+Overall, the findings highlight the complexity of consumer preferences and suggest that understanding coffee choice requires considering not only perceived sensory characteristics but also individual differences between consumers. Further research is needed to identify the psychological mechanisms underlying these associations.
 

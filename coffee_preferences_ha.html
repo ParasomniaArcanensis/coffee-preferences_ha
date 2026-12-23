@@ -464,13 +464,12 @@ Expertise in Consumer Choice</h3>
 
 <div id="TOC">
 <ul>
-<li><a href="#introduction" id="toc-introduction">1. Introduction</a>
-<ul>
+<li><a href="#introduction" id="toc-introduction">1.
+Introduction</a></li>
 <li><a href="#data-preparation" id="toc-data-preparation">2. Data
 preparation</a>
 <ul>
 <li><a href="#data-import" id="toc-data-import">2.1 Data import</a></li>
-</ul></li>
 <li><a href="#data-selection-and-coding-error-checks" id="toc-data-selection-and-coding-error-checks">2.2 Data selection and
 coding error checks</a></li>
 <li><a href="#coding-of-categorical-variables" id="toc-coding-of-categorical-variables">2.3 Coding of categorical
@@ -482,16 +481,50 @@ Missing data handling</a></li>
 </ul></li>
 <li><a href="#exploratory-data-analysis" id="toc-exploratory-data-analysis">3. Exploratory data analysis</a>
 <ul>
-<li><a href="#personal-preference-ratings" id="toc-personal-preference-ratings">3.1. Personal preference
+<li><a href="#personal-preference-ratings" id="toc-personal-preference-ratings">3.1 Personal preference
 ratings</a></li>
 <li><a href="#overall-coffee-preference" id="toc-overall-coffee-preference">3.2 Overall coffee
 preference</a></li>
 <li><a href="#perceived-bitterness-and-acidity" id="toc-perceived-bitterness-and-acidity">3.3 Perceived bitterness and
 acidity</a></li>
-<li><a href="#coffee-choice-by-self-rated-expertise" id="toc-coffee-choice-by-self-rated-expertise">3.4. Coffee choice by
+<li><a href="#coffee-choice-by-self-rated-expertise" id="toc-coffee-choice-by-self-rated-expertise">3.4 Coffee choice by
 self-rated expertise</a></li>
 <li><a href="#spearmans-rank-correlations" id="toc-spearmans-rank-correlations">3.5 Spearman’s rank
 correlations</a></li>
+</ul></li>
+<li><a href="#hypotheses-and-statistical-modelling" id="toc-hypotheses-and-statistical-modelling">4. Hypotheses and
+statistical modelling</a>
+<ul>
+<li><a href="#model-1-sensory-characteristics" id="toc-model-1-sensory-characteristics">4.1 Model 1 – Sensory
+characteristics</a></li>
+<li><a href="#model-2-subjective-expertise" id="toc-model-2-subjective-expertise">4.2 Model 2 – Subjective
+expertise</a></li>
+<li><a href="#model-3-moderation" id="toc-model-3-moderation">4.3 Model
+3 – Moderation</a></li>
+<li><a href="#model-comparison-and-selection" id="toc-model-comparison-and-selection">4.4 Model comparison and
+selection</a></li>
+</ul></li>
+<li><a href="#model-evaluation" id="toc-model-evaluation">5. Model
+evaluation</a>
+<ul>
+<li><a href="#multicollinearity" id="toc-multicollinearity">5.1
+Multicollinearity</a></li>
+<li><a href="#linearity-of-the-logit" id="toc-linearity-of-the-logit">5.2 Linearity of the logit</a></li>
+<li><a href="#sensitivity-analysis" id="toc-sensitivity-analysis">5.3
+Sensitivity analysis</a></li>
+<li><a href="#residual-diagnostics-and-influential-observations" id="toc-residual-diagnostics-and-influential-observations">5.4 Residual
+diagnostics and influential observations</a></li>
+<li><a href="#independence-of-observations-and-model-convergence" id="toc-independence-of-observations-and-model-convergence">5.5
+Independence of observations and model convergence</a></li>
+<li><a href="#summary-of-model-evaluation" id="toc-summary-of-model-evaluation">5.6 Summary of model
+evaluation</a></li>
+</ul></li>
+<li><a href="#discussion" id="toc-discussion">6. Discussion</a>
+<ul>
+<li><a href="#interpretation-of-findings" id="toc-interpretation-of-findings">6.1 Interpretation of
+findings</a></li>
+<li><a href="#limitations" id="toc-limitations">6.2 Limitations</a></li>
+<li><a href="#conclusion" id="toc-conclusion">6.3 Conclusion</a></li>
 </ul></li>
 </ul>
 </div>
@@ -537,10 +570,11 @@ provides additional information about coffee choice beyond perceived
 differences in bitterness and acidity. We also investigate whether
 expertise moderates the relationship between perceived bitterness and
 coffee choice.</p>
-<div id="data-preparation" class="section level2">
-<h2>2. Data preparation</h2>
-<div id="data-import" class="section level3">
-<h3>2.1 Data import</h3>
+</div>
+<div id="data-preparation" class="section level1">
+<h1>2. Data preparation</h1>
+<div id="data-import" class="section level2">
+<h2>2.1 Data import</h2>
 <pre class="r"><code># Import data from TidyTuesday
 url &lt;- &quot;https://raw.githubusercontent.com/rfordatascience/tidytuesday/refs/heads/main/data/2024/2024-05-14/coffee_survey.csv&quot;
 
@@ -558,7 +592,6 @@ sum(is.na(coffee_raw$submission_id))</code></pre>
 <p>The <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-05-14">TidyTuesday
 dataset</a> contains 4042 observations and 57 variables.</p>
 <p>Each row represents one survey submission.</p>
-</div>
 </div>
 <div id="data-selection-and-coding-error-checks" class="section level2">
 <h2>2.2 Data selection and coding error checks</h2>
@@ -808,13 +841,13 @@ values, resulting in a final analytical sample of 3729 participants.</p>
 </div>
 <div id="exploratory-data-analysis" class="section level1">
 <h1>3. Exploratory data analysis</h1>
-<div id="personal-preference-ratings" class="section level2">
-<h2>3.1. Personal preference ratings</h2>
 <p>The exploratory data analysis first examines preference and sensory
 ratings for all four coffee samples using all available valid responses.
 Subsequently, the associations between coffee choice, perceived sensory
 differences and self-rated expertise are explored using the
 complete-case sample prepared for the regression analyses.</p>
+<div id="personal-preference-ratings" class="section level2">
+<h2>3.1 Personal preference ratings</h2>
 <pre class="r"><code># Reshape preference ratings into long format
 coffee_preferences &lt;- coffee_data %&gt;%
   select(submission_id,
@@ -1053,7 +1086,7 @@ associated with coffee choice, which will be examined in the subsequent
 regression analyses.</p>
 </div>
 <div id="coffee-choice-by-self-rated-expertise" class="section level2">
-<h2>3.4. Coffee choice by self-rated expertise</h2>
+<h2>3.4 Coffee choice by self-rated expertise</h2>
 <pre class="r"><code># Summarize coffee choice by expertise level
 expertise_choice_summary &lt;- coffee_clean %&gt;%
   mutate(
@@ -1294,6 +1327,841 @@ the predictors were also weak, suggesting no substantial pairwise
 associations. Given the binary nature of the outcome variable, these
 correlations were used for exploratory purposes only. The hypotheses
 will be formally tested using binary logistic regression.</p>
+</div>
+</div>
+<div id="hypotheses-and-statistical-modelling" class="section level1">
+<h1>4. Hypotheses and statistical modelling</h1>
+<p>Based on the research questions introduced earlier, four hypotheses
+were formulated.</p>
+<p><strong>H1:</strong> The greater the perceived bitterness of coffee A
+relative to coffee D, the lower the odds of choosing coffee A.</p>
+<p><strong>H2:</strong> The perceived difference in acidity between
+coffees A and D is associated with coffee choice.</p>
+<p><strong>H3:</strong> Including self-rated coffee expertise improves
+model fit beyond perceived differences in bitterness and acidity.</p>
+<p><strong>H4:</strong> Self-rated coffee expertise moderates the
+association between perceived bitterness differences and coffee
+choice.</p>
+<p>Since the outcome variable is binary, logistic regression is used to
+test these hypotheses. Three nested models are fitted to the same
+analytical sample to examine the additional contribution of expertise
+and its interaction with perceived bitterness. All statistical tests are
+conducted at a significance level of 0.05, using two-sided tests where
+applicable.</p>
+<div id="model-1-sensory-characteristics" class="section level2">
+<h2>4.1 Model 1 – Sensory characteristics</h2>
+<pre class="r"><code># Fit a binary logistic regression model
+model_1 &lt;- glm(
+  choice_a ~ bitterness_diff + acidity_diff,
+  data = coffee_clean,
+  family = binomial(link = &quot;logit&quot;)
+)
+
+summary(model_1)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = choice_a ~ bitterness_diff + acidity_diff, family = binomial(link = &quot;logit&quot;), 
+##     data = coffee_clean)
+## 
+## Coefficients:
+##                 Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)     -0.21025    0.03431  -6.127 8.94e-10 ***
+## bitterness_diff -0.29594    0.02673 -11.071  &lt; 2e-16 ***
+## acidity_diff    -0.23286    0.02598  -8.963  &lt; 2e-16 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 5149.8  on 3728  degrees of freedom
+## Residual deviance: 4962.8  on 3726  degrees of freedom
+## AIC: 4968.8
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<pre class="r"><code># Calculate odds ratios and 95% Wald confidence intervals
+model_1_results &lt;- broom::tidy(model_1) %&gt;%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_1_results &lt;- model_1_results %&gt;%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %&gt;%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_1_results,
+  digits = 3,
+  caption = &quot;Table 5. Logistic regression results for Model 1&quot;
+)</code></pre>
+<table>
+<caption>Table 5. Logistic regression results for Model 1</caption>
+<thead>
+<tr class="header">
+<th align="left">term</th>
+<th align="right">estimate</th>
+<th align="right">OR</th>
+<th align="right">CI_lower</th>
+<th align="right">CI_upper</th>
+<th align="left">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">(Intercept)</td>
+<td align="right">-0.210</td>
+<td align="right">0.810</td>
+<td align="right">0.758</td>
+<td align="right">0.867</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">bitterness_diff</td>
+<td align="right">-0.296</td>
+<td align="right">0.744</td>
+<td align="right">0.706</td>
+<td align="right">0.784</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">acidity_diff</td>
+<td align="right">-0.233</td>
+<td align="right">0.792</td>
+<td align="right">0.753</td>
+<td align="right">0.834</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p>Both perceived bitterness and acidity differences were significantly
+associated with coffee choice. A one-point increase in the bitterness
+difference was associated with 25.6% lower odds of choosing coffee A,
+holding the acidity difference constant (OR = 0.744, 95% CI [0.706,
+0.784], p &lt; 0.001).</p>
+<p>Similarly, a one-point increase in the acidity difference was
+associated with 20.8% lower odds of choosing coffee A, holding the
+bitterness difference constant (OR = 0.792, 95% CI [0.753, 0.834], p
+&lt; 0.001).</p>
+<p>Thus, the results of Model 1 support both H1 and H2.</p>
+</div>
+<div id="model-2-subjective-expertise" class="section level2">
+<h2>4.2 Model 2 – Subjective expertise</h2>
+<pre class="r"><code># Add self-rated expertise to the first model
+model_2 &lt;- glm(
+  choice_a ~ bitterness_diff + acidity_diff + expertise,
+  data = coffee_clean,
+  family = binomial(link = &quot;logit&quot;)
+)
+
+summary(model_2)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = choice_a ~ bitterness_diff + acidity_diff + expertise, 
+##     family = binomial(link = &quot;logit&quot;), data = coffee_clean)
+## 
+## Coefficients:
+##                 Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)      0.45630    0.10554   4.323 1.54e-05 ***
+## bitterness_diff -0.28997    0.02687 -10.790  &lt; 2e-16 ***
+## acidity_diff    -0.23273    0.02612  -8.910  &lt; 2e-16 ***
+## expertise       -0.11705    0.01756  -6.665 2.64e-11 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 5149.8  on 3728  degrees of freedom
+## Residual deviance: 4917.8  on 3725  degrees of freedom
+## AIC: 4925.8
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<pre class="r"><code># Compare the two nested models
+anova(model_1, model_2, test = &quot;Chisq&quot;)</code></pre>
+<pre><code>## Analysis of Deviance Table
+## 
+## Model 1: choice_a ~ bitterness_diff + acidity_diff
+## Model 2: choice_a ~ bitterness_diff + acidity_diff + expertise
+##   Resid. Df Resid. Dev Df Deviance  Pr(&gt;Chi)    
+## 1      3726     4962.8                          
+## 2      3725     4917.8  1   45.038 1.932e-11 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<pre class="r"><code># Calculate odds ratios and 95% Wald confidence intervals
+model_2_results &lt;- broom::tidy(model_2) %&gt;%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_2_results &lt;- model_2_results %&gt;%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %&gt;%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_2_results,
+  digits = 3,
+  caption = &quot;Table 6. Logistic regression results for Model 2&quot;
+)</code></pre>
+<table>
+<caption>Table 6. Logistic regression results for Model 2</caption>
+<thead>
+<tr class="header">
+<th align="left">term</th>
+<th align="right">estimate</th>
+<th align="right">OR</th>
+<th align="right">CI_lower</th>
+<th align="right">CI_upper</th>
+<th align="left">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">(Intercept)</td>
+<td align="right">0.456</td>
+<td align="right">1.578</td>
+<td align="right">1.283</td>
+<td align="right">1.941</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">bitterness_diff</td>
+<td align="right">-0.290</td>
+<td align="right">0.748</td>
+<td align="right">0.710</td>
+<td align="right">0.789</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">acidity_diff</td>
+<td align="right">-0.233</td>
+<td align="right">0.792</td>
+<td align="right">0.753</td>
+<td align="right">0.834</td>
+<td align="left">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">expertise</td>
+<td align="right">-0.117</td>
+<td align="right">0.890</td>
+<td align="right">0.859</td>
+<td align="right">0.921</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p>Self-rated coffee expertise was a significant predictor of coffee
+choice after controlling for perceived differences in bitterness and
+acidity. A one-point increase in self-rated expertise was associated
+with approximately 11% lower odds of choosing coffee A (OR = 0.890, 95%
+CI [0.859, 0.921], p &lt; 0.001).</p>
+<p>The regression coefficients for bitterness and acidity differences
+remained largely unchanged after including expertise, and both
+predictors remained statistically significant.</p>
+<p>The likelihood ratio test indicated that including self-rated
+expertise significantly improved model fit compared with Model 1 (χ²(1)
+= 45.04, p &lt; 0.001). The AIC also decreased from 4968.81 to 4925.77.
+These results support H3, suggesting that subjective expertise provides
+additional information about coffee choice beyond perceived sensory
+differences.</p>
+</div>
+<div id="model-3-moderation" class="section level2">
+<h2>4.3 Model 3 – Moderation</h2>
+<pre class="r"><code># Include the interaction between bitterness and expertise
+model_3 &lt;- glm(
+  choice_a ~ bitterness_diff * expertise + acidity_diff,
+  data = coffee_clean,
+  family = binomial(link = &quot;logit&quot;)
+)
+
+summary(model_3)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = choice_a ~ bitterness_diff * expertise + acidity_diff, 
+##     family = binomial(link = &quot;logit&quot;), data = coffee_clean)
+## 
+## Coefficients:
+##                           Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)                0.45505    0.10520   4.325 1.52e-05 ***
+## bitterness_diff           -0.20555    0.07514  -2.736  0.00622 ** 
+## expertise                 -0.11678    0.01753  -6.661 2.72e-11 ***
+## acidity_diff              -0.23349    0.02611  -8.941  &lt; 2e-16 ***
+## bitterness_diff:expertise -0.01574    0.01314  -1.198  0.23080    
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 5149.8  on 3728  degrees of freedom
+## Residual deviance: 4916.3  on 3724  degrees of freedom
+## AIC: 4926.3
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<pre class="r"><code># Test whether the interaction improves model fit
+anova(model_2, model_3, test = &quot;Chisq&quot;)</code></pre>
+<pre><code>## Analysis of Deviance Table
+## 
+## Model 1: choice_a ~ bitterness_diff + acidity_diff + expertise
+## Model 2: choice_a ~ bitterness_diff * expertise + acidity_diff
+##   Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)
+## 1      3725     4917.8                     
+## 2      3724     4916.3  1   1.4317   0.2315</code></pre>
+<pre class="r"><code># Calculate odds ratios and 95% Wald confidence intervals
+model_3_results &lt;- broom::tidy(model_3) %&gt;%
+  mutate(
+    OR = exp(estimate),
+    CI_lower = exp(estimate - 1.96 * std.error),
+    CI_upper = exp(estimate + 1.96 * std.error)
+  )
+
+# Select and format relevant results
+model_3_results &lt;- model_3_results %&gt;%
+  select(term, estimate, OR, CI_lower,
+         CI_upper, p.value) %&gt;%
+  mutate(p.value = format.pval(p.value,
+                              digits = 3, eps = 0.001))
+
+knitr::kable(
+  model_3_results,
+  digits = 3,
+  caption = &quot;Table 7. Logistic regression results for Model 3&quot;
+)</code></pre>
+<table style="width:100%;">
+<caption>Table 7. Logistic regression results for Model 3</caption>
+<colgroup>
+<col width="38%" />
+<col width="13%" />
+<col width="8%" />
+<col width="13%" />
+<col width="13%" />
+<col width="11%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left">term</th>
+<th align="right">estimate</th>
+<th align="right">OR</th>
+<th align="right">CI_lower</th>
+<th align="right">CI_upper</th>
+<th align="left">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">(Intercept)</td>
+<td align="right">0.455</td>
+<td align="right">1.576</td>
+<td align="right">1.283</td>
+<td align="right">1.937</td>
+<td align="left">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">bitterness_diff</td>
+<td align="right">-0.206</td>
+<td align="right">0.814</td>
+<td align="right">0.703</td>
+<td align="right">0.943</td>
+<td align="left">0.00622</td>
+</tr>
+<tr class="odd">
+<td align="left">expertise</td>
+<td align="right">-0.117</td>
+<td align="right">0.890</td>
+<td align="right">0.860</td>
+<td align="right">0.921</td>
+<td align="left">&lt; 0.001</td>
+</tr>
+<tr class="even">
+<td align="left">acidity_diff</td>
+<td align="right">-0.233</td>
+<td align="right">0.792</td>
+<td align="right">0.752</td>
+<td align="right">0.833</td>
+<td align="left">&lt; 0.001</td>
+</tr>
+<tr class="odd">
+<td align="left">bitterness_diff:expertise</td>
+<td align="right">-0.016</td>
+<td align="right">0.984</td>
+<td align="right">0.959</td>
+<td align="right">1.010</td>
+<td align="left">0.23080</td>
+</tr>
+</tbody>
+</table>
+<p>To investigate whether self-rated coffee expertise moderates the
+association between perceived bitterness differences and coffee choice,
+an interaction term was added to Model 2.</p>
+<p>The interaction between bitterness difference and expertise was not
+statistically significant (B = −0.016, OR = 0.984, 95% CI [0.959,
+1.010], p = 0.231). Furthermore, the likelihood ratio test indicated
+that including the interaction did not significantly improve model fit
+compared with Model 2 (χ²(1) = 1.43, p = 0.2315).</p>
+<p>Therefore, H4 was not supported. Although self-rated expertise was
+associated with coffee choice, there was insufficient evidence that it
+moderated the association between perceived bitterness differences and
+coffee choice on the log-odds scale.</p>
+</div>
+<div id="model-comparison-and-selection" class="section level2">
+<h2>4.4 Model comparison and selection</h2>
+<pre class="r"><code># Compare model fit and complexity
+model_comparison &lt;- tibble(
+  Model = c(&quot;Model 1&quot;, &quot;Model 2&quot;, &quot;Model 3&quot;),
+  Predictors = c(2, 3, 4),
+  Deviance = c(deviance(model_1),
+               deviance(model_2),
+               deviance(model_3)),
+  AIC = c(AIC(model_1),
+          AIC(model_2),
+          AIC(model_3))
+)
+
+# Calculate McFadden&#39;s pseudo-R-squared
+model_comparison &lt;- model_comparison %&gt;%
+  mutate(
+    McFadden_R2 = 1 - Deviance / model_1$null.deviance,
+    Delta_AIC = AIC - min(AIC)
+  )
+
+knitr::kable(
+  model_comparison,
+  digits = 3,
+  caption = &quot;Table 8. Comparison of logistic regression models&quot;
+)</code></pre>
+<table>
+<caption>Table 8. Comparison of logistic regression models</caption>
+<thead>
+<tr class="header">
+<th align="left">Model</th>
+<th align="right">Predictors</th>
+<th align="right">Deviance</th>
+<th align="right">AIC</th>
+<th align="right">McFadden_R2</th>
+<th align="right">Delta_AIC</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Model 1</td>
+<td align="right">2</td>
+<td align="right">4962.806</td>
+<td align="right">4968.806</td>
+<td align="right">0.036</td>
+<td align="right">43.038</td>
+</tr>
+<tr class="even">
+<td align="left">Model 2</td>
+<td align="right">3</td>
+<td align="right">4917.768</td>
+<td align="right">4925.768</td>
+<td align="right">0.045</td>
+<td align="right">0.000</td>
+</tr>
+<tr class="odd">
+<td align="left">Model 3</td>
+<td align="right">4</td>
+<td align="right">4916.337</td>
+<td align="right">4926.337</td>
+<td align="right">0.045</td>
+<td align="right">0.568</td>
+</tr>
+</tbody>
+</table>
+<p>Among the three primary models, Model 2 had the lowest AIC
+(4925.768), indicating a better balance between model fit and complexity
+than Model 1. Although Model 3 had a slightly lower residual deviance,
+its AIC was marginally higher than that of Model 2.</p>
+<p>Given the small difference in AIC and the non-significant interaction
+term, Model 2 was selected as the more parsimonious model for further
+evaluation.</p>
+<p>McFadden’s pseudo-R² increased from 0.036 in Model 1 to 0.045 in
+Model 2, indicating a modest improvement in model fit. Overall, these
+values suggest that perceived sensory differences and subjective
+expertise alone provide limited information about coffee choice.</p>
+</div>
+</div>
+<div id="model-evaluation" class="section level1">
+<h1>5. Model evaluation</h1>
+<div id="multicollinearity" class="section level2">
+<h2>5.1 Multicollinearity</h2>
+<pre class="r"><code># Assess multicollinearity among predictors
+vif_results &lt;- car::vif(model_2)
+
+vif_results</code></pre>
+<pre><code>## bitterness_diff    acidity_diff       expertise 
+##        1.041002        1.041175        1.000527</code></pre>
+<p>All variance inflation factors (VIFs) were close to 1, ranging from
+1.001 to 1.041. Therefore, multicollinearity among the predictors was
+not considered a concern.</p>
+</div>
+<div id="linearity-of-the-logit" class="section level2">
+<h2>5.2 Linearity of the logit</h2>
+<pre class="r"><code># Add quadratic terms to assess logit linearity
+model_quadratic &lt;- glm(
+  choice_a ~ bitterness_diff + acidity_diff + expertise +
+    I(bitterness_diff^2) +
+    I(acidity_diff^2) +
+    I(expertise^2),
+  data = coffee_clean,
+  family = binomial(link = &quot;logit&quot;)
+)
+
+# Compare linear and quadratic specifications
+anova(model_2, model_quadratic, test = &quot;Chisq&quot;)</code></pre>
+<pre><code>## Analysis of Deviance Table
+## 
+## Model 1: choice_a ~ bitterness_diff + acidity_diff + expertise
+## Model 2: choice_a ~ bitterness_diff + acidity_diff + expertise + I(bitterness_diff^2) + 
+##     I(acidity_diff^2) + I(expertise^2)
+##   Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)   
+## 1      3725     4917.8                        
+## 2      3722     4906.2  3   11.529 0.009183 **
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<pre class="r"><code>summary(model_quadratic)</code></pre>
+<pre><code>## 
+## Call:
+## glm(formula = choice_a ~ bitterness_diff + acidity_diff + expertise + 
+##     I(bitterness_diff^2) + I(acidity_diff^2) + I(expertise^2), 
+##     family = binomial(link = &quot;logit&quot;), data = coffee_clean)
+## 
+## Coefficients:
+##                       Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)           0.025517   0.196576   0.130   0.8967    
+## bitterness_diff      -0.277034   0.027203 -10.184   &lt;2e-16 ***
+## acidity_diff         -0.230904   0.026506  -8.711   &lt;2e-16 ***
+## expertise             0.052725   0.077069   0.684   0.4939    
+## I(bitterness_diff^2)  0.036344   0.014151   2.568   0.0102 *  
+## I(acidity_diff^2)    -0.004235   0.013936  -0.304   0.7612    
+## I(expertise^2)       -0.016264   0.007381  -2.204   0.0276 *  
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## (Dispersion parameter for binomial family taken to be 1)
+## 
+##     Null deviance: 5149.8  on 3728  degrees of freedom
+## Residual deviance: 4906.2  on 3722  degrees of freedom
+## AIC: 4920.2
+## 
+## Number of Fisher Scoring iterations: 4</code></pre>
+<p>The addition of quadratic terms significantly improved model fit
+compared with Model 2 (χ²(3) = 11.53, p = 0.009). The quadratic terms
+for bitterness difference (p = 0.010) and expertise (p = 0.028) were
+statistically significant, whereas the quadratic term for acidity
+difference was not (p = 0.761).</p>
+<p>These findings suggest that the assumption of linearity of the logit
+may not be fully satisfied. The quadratic model also had a lower AIC
+than Model 2 (4920.24 vs. 4925.77).</p>
+<p>Therefore, a sensitivity analysis was conducted to examine whether
+accounting for these nonlinear relationships would change the
+conclusions regarding H3 and H4.</p>
+</div>
+<div id="sensitivity-analysis" class="section level2">
+<h2>5.3 Sensitivity analysis</h2>
+<p>First, both the linear and quadratic terms of expertise were removed
+from the quadratic model to assess whether expertise still contributed
+significantly to model fit after accounting for nonlinear sensory
+relationships.</p>
+<pre class="r"><code># Remove both expertise terms
+model_quadratic_no_expertise &lt;- update(
+  model_quadratic,
+  . ~ . - expertise - I(expertise^2)
+)
+
+anova(model_quadratic_no_expertise,
+      model_quadratic, test = &quot;Chisq&quot;)</code></pre>
+<pre><code>## Analysis of Deviance Table
+## 
+## Model 1: choice_a ~ bitterness_diff + acidity_diff + I(bitterness_diff^2) + 
+##     I(acidity_diff^2)
+## Model 2: choice_a ~ bitterness_diff + acidity_diff + expertise + I(bitterness_diff^2) + 
+##     I(acidity_diff^2) + I(expertise^2)
+##   Resid. Df Resid. Dev Df Deviance  Pr(&gt;Chi)    
+## 1      3724     4952.5                          
+## 2      3722     4906.2  2   46.238 9.109e-11 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1</code></pre>
+<p>Including the linear and quadratic terms of expertise significantly
+improved model fit (χ²(2) = 46.24, p &lt; 0.001). Thus, H3 remained
+supported after accounting for nonlinear relationships.</p>
+<p>Next, the interaction between bitterness difference and expertise was
+added to the quadratic model to examine whether accounting for nonlinear
+relationships affected the original moderation result.</p>
+<pre class="r"><code># Retest the interaction while accounting for nonlinearity
+model_quadratic_interaction &lt;- update(
+  model_quadratic,
+  . ~ . + bitterness_diff:expertise
+)
+
+anova(model_quadratic,
+      model_quadratic_interaction, test = &quot;Chisq&quot;)</code></pre>
+<pre><code>## Analysis of Deviance Table
+## 
+## Model 1: choice_a ~ bitterness_diff + acidity_diff + expertise + I(bitterness_diff^2) + 
+##     I(acidity_diff^2) + I(expertise^2)
+## Model 2: choice_a ~ bitterness_diff + acidity_diff + expertise + I(bitterness_diff^2) + 
+##     I(acidity_diff^2) + I(expertise^2) + bitterness_diff:expertise
+##   Resid. Df Resid. Dev Df Deviance Pr(&gt;Chi)
+## 1      3722     4906.2                     
+## 2      3721     4904.7  1   1.5108    0.219</code></pre>
+<p>The addition of the interaction term did not significantly improve
+model fit (χ²(1) = 1.51, p = 0.219). Therefore, H4 remained
+unsupported.</p>
+<p>Although the quadratic specification provided a better fit, the
+conclusions regarding H3 and H4 remained unchanged. The original models
+were retained for reporting the primary hypothesis tests, while the
+quadratic models provided a sensitivity analysis addressing the detected
+nonlinearity.</p>
+</div>
+<div id="residual-diagnostics-and-influential-observations" class="section level2">
+<h2>5.4 Residual diagnostics and influential observations</h2>
+<pre class="r"><code># Calculate standardized deviance residuals
+std_residuals &lt;- rstandard(model_2, type = &quot;deviance&quot;)
+
+summary(std_residuals)</code></pre>
+<pre><code>##     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+## -1.92324 -1.07505 -0.81146 -0.02272  1.18329  2.06128</code></pre>
+<pre class="r"><code># Identify potentially unusual observations
+sum(abs(std_residuals) &gt; 2)</code></pre>
+<pre><code>## [1] 2</code></pre>
+<pre class="r"><code>sum(abs(std_residuals) &gt; 3)</code></pre>
+<pre><code>## [1] 0</code></pre>
+<pre class="r"><code># Create a data frame for residual diagnostics
+residual_data &lt;- tibble(
+  fitted_probability = fitted(model_2),
+  residual = std_residuals
+)
+
+ggplot(residual_data,
+       aes(x = fitted_probability, y = residual)) +
+  geom_point(alpha = 0.3, color = &quot;#21665E&quot;) +
+  geom_hline(yintercept = c(-2, 2),
+             linetype = &quot;dashed&quot;, color = &quot;red&quot;) +
+  geom_hline(yintercept = 0, linetype = &quot;dashed&quot;) +
+  theme_minimal() +
+  labs(
+    title = &quot;Standardized deviance residuals&quot;,
+    x = &quot;Fitted probability&quot;,
+    y = &quot;Standardized deviance residual&quot;
+  )</code></pre>
+<p><img role="img" aria-label src="data:image/png;base64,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" alt width="672" /></p>
+<p>The standardized deviance residuals showed the characteristic
+two-band pattern expected for a binary outcome. Only two observations
+had absolute standardized residuals greater than 2, and none exceeded 3.
+Therefore, the residual diagnostics did not indicate any particularly
+extreme discrepancies between observed and fitted outcomes.</p>
+<pre class="r"><code># Calculate Cook&#39;s distances
+cook_values &lt;- cooks.distance(model_2)
+
+cook_threshold &lt;- 4 / nrow(coffee_clean)
+
+summary(cook_values)</code></pre>
+<pre><code>##      Min.   1st Qu.    Median      Mean   3rd Qu.      Max. 
+## 5.881e-05 1.123e-04 1.752e-04 2.693e-04 3.002e-04 3.689e-03</code></pre>
+<pre class="r"><code>sum(cook_values &gt; cook_threshold)</code></pre>
+<pre><code>## [1] 86</code></pre>
+<pre class="r"><code>max(cook_values)</code></pre>
+<pre><code>## [1] 0.003689412</code></pre>
+<p>Using the conventional threshold of 4/n, 86 observations (2.31% of
+the analytical sample) were identified as potentially influential.
+However, the maximum Cook’s distance was relatively small (0.00369).</p>
+<p>To assess the sensitivity of the regression coefficients to these
+observations, Model 2 was refitted after temporarily excluding the
+flagged cases.</p>
+<pre class="r"><code># Temporarily exclude potentially influential observations
+coffee_sensitivity &lt;- coffee_clean %&gt;%
+  filter(cook_values &lt;= cook_threshold)
+
+# Refit Model 2
+model_2_sensitivity &lt;- update(
+  model_2,
+  data = coffee_sensitivity
+)
+
+# Compare regression coefficients
+influence_comparison &lt;- tibble(
+  Predictor = names(coef(model_2)),
+  Full_sample = unname(coef(model_2)),
+  Reduced_sample = unname(coef(model_2_sensitivity))
+)
+
+knitr::kable(
+  influence_comparison,
+  digits = 3,
+  caption = &quot;Table 9. Sensitivity to influential observations&quot;
+)</code></pre>
+<table>
+<caption>Table 9. Sensitivity to influential observations</caption>
+<thead>
+<tr class="header">
+<th align="left">Predictor</th>
+<th align="right">Full_sample</th>
+<th align="right">Reduced_sample</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">(Intercept)</td>
+<td align="right">0.456</td>
+<td align="right">0.548</td>
+</tr>
+<tr class="even">
+<td align="left">bitterness_diff</td>
+<td align="right">-0.290</td>
+<td align="right">-0.392</td>
+</tr>
+<tr class="odd">
+<td align="left">acidity_diff</td>
+<td align="right">-0.233</td>
+<td align="right">-0.335</td>
+</tr>
+<tr class="even">
+<td align="left">expertise</td>
+<td align="right">-0.117</td>
+<td align="right">-0.140</td>
+</tr>
+</tbody>
+</table>
+<p>After excluding the 86 potentially influential observations, all
+three regression coefficients remained negative. However, their absolute
+magnitudes increased by approximately 20–44%, suggesting that the
+estimated strength of the associations was sensitive to these
+observations, although their direction remained unchanged.</p>
+<p>Since there was no evidence that the flagged observations represented
+invalid data, and their exclusion could introduce bias, all observations
+were retained in the primary analysis. The estimated magnitude of the
+associations should nevertheless be interpreted with caution.</p>
+</div>
+<div id="independence-of-observations-and-model-convergence" class="section level2">
+<h2>5.5 Independence of observations and model convergence</h2>
+<p>As verified during data preparation, no duplicate submission
+identifiers were present in the dataset. Although each participant
+evaluated multiple coffees, the regression models were fitted to
+participant-level data using difference scores. Each submission
+therefore contributed only one observation to the analysis. Independence
+between participants was assumed.</p>
+<pre class="r"><code># Check convergence of the fitted models
+model_1$converged</code></pre>
+<pre><code>## [1] TRUE</code></pre>
+<pre class="r"><code>model_2$converged</code></pre>
+<pre><code>## [1] TRUE</code></pre>
+<pre class="r"><code>model_3$converged</code></pre>
+<pre><code>## [1] TRUE</code></pre>
+<pre class="r"><code>model_quadratic$converged</code></pre>
+<pre><code>## [1] TRUE</code></pre>
+<pre class="r"><code># Examine the range of fitted probabilities
+range(fitted(model_2))</code></pre>
+<pre><code>## [1] 0.0979931 0.8889675</code></pre>
+<p>All four models converged successfully. The fitted probabilities of
+Model 2 ranged from 0.098 to 0.889, with no extreme values close to zero
+or one. These findings did not indicate obvious numerical estimation
+problems.</p>
+</div>
+<div id="summary-of-model-evaluation" class="section level2">
+<h2>5.6 Summary of model evaluation</h2>
+<p>The diagnostic analyses revealed no substantial concerns regarding
+multicollinearity, extreme residuals or model convergence. However,
+evidence of nonlinearity was found, and the magnitude of the regression
+coefficients was sensitive to potentially influential observations.</p>
+<p>Sensitivity analyses showed that the conclusions regarding H3 and H4
+remained unchanged after accounting for nonlinear relationships.
+Although excluding potentially influential observations strengthened the
+estimated associations, their direction remained unchanged.</p>
+<p>The original models and the full analytical sample were therefore
+retained for reporting the primary results, with the identified
+limitations taken into consideration when interpreting the findings.</p>
+</div>
+</div>
+<div id="discussion" class="section level1">
+<h1>6. Discussion</h1>
+<div id="interpretation-of-findings" class="section level2">
+<h2>6.1 Interpretation of findings</h2>
+<p>The aim of this project was to investigate how subjective sensory
+perception and self-rated coffee expertise are associated with coffee
+preferences.</p>
+<p>The results supported the first two hypotheses. Participants were
+less likely to choose coffee A when they perceived it as more bitter or
+more acidic relative to coffee D. These findings suggest that both
+sensory characteristics play a role in coffee choice.</p>
+<p>However, coffee preferences did not appear to be associated with
+sensory perception alone. Participants with higher self-rated expertise
+were more likely to choose coffee D, even after controlling for
+perceived differences in bitterness and acidity. This finding raises the
+possibility that previous experience, learned preferences, expectations
+or familiarity with coffee culture may also contribute to consumer
+preferences.</p>
+<p>Contrary to the moderation hypothesis, there was insufficient
+evidence that expertise modified the relationship between perceived
+bitterness differences and coffee choice on the log-odds scale. This
+suggests that the association between expertise and coffee choice may
+not be explained by a different sensitivity to perceived bitterness, at
+least within the tested model.</p>
+<p>Interestingly, the exploratory analysis also revealed that coffee D
+was both the most frequently preferred coffee overall and the coffee
+with the most polarized preference ratings. Together with the
+association between expertise and coffee choice, this finding highlights
+the subjective and potentially experience-dependent nature of consumer
+preferences.</p>
+<p>Nevertheless, the relatively low McFadden’s pseudo-R² values suggest
+that the factors examined in this project provide only a partial account
+of coffee preferences.</p>
+</div>
+<div id="limitations" class="section level2">
+<h2>6.2 Limitations</h2>
+<p>Several limitations should be considered when interpreting the
+findings of this project.</p>
+<p>First, the dataset was based on voluntary participation in a coffee
+tasting event. Participants may therefore have been more interested in
+coffee than the general population, limiting the generalizability of the
+findings.</p>
+<p>Second, coffee expertise was measured through self-report rather than
+an objective assessment of knowledge or tasting ability. Self-rated
+expertise may reflect not only actual experience but also confidence,
+self-perception or identification with coffee culture. The present
+analysis could not distinguish between these possibilities.</p>
+<p>Third, the observational nature of the data does not allow causal
+conclusions to be drawn. Although subjective expertise was associated
+with coffee choice, it remains unclear whether greater expertise shapes
+coffee preferences or whether existing preferences contribute to the
+development of expertise.</p>
+<p>Fourth, the sensory ratings and expertise scores were treated as
+numerical variables, implicitly assuming that the intervals between
+response categories were comparable. Furthermore, using difference
+scores did not allow the separate contributions of the absolute sensory
+ratings of coffees A and D to be examined.</p>
+<p>Fifth, the analysis was restricted to complete cases. If participants
+with missing data differed systematically from those included in the
+analysis, this may have introduced selection bias.</p>
+<p>Finally, the diagnostic analyses identified departures from logit
+linearity and sensitivity of the regression coefficients to potentially
+influential observations. Although the sensitivity analyses supported
+the robustness of several conclusions, the estimated strength of the
+associations should be interpreted with caution.</p>
+<p>Future research could incorporate objective measures of coffee
+expertise, previous exposure to different coffee varieties, expectations
+and social identity to better understand the psychological mechanisms
+underlying coffee preferences.</p>
+</div>
+<div id="conclusion" class="section level2">
+<h2>6.3 Conclusion</h2>
+<p>The present analysis suggests that coffee preferences are associated
+with both subjective sensory perception and self-rated expertise. While
+perceived differences in bitterness and acidity were significant
+predictors of coffee choice, subjective expertise provided additional
+explanatory value beyond these sensory characteristics. However, the
+hypothesized moderating role of expertise was not supported.</p>
+<p>Overall, the findings highlight the complexity of consumer
+preferences and suggest that understanding coffee choice requires
+considering not only perceived sensory characteristics but also
+individual differences between consumers. Further research is needed to
+identify the psychological mechanisms underlying these associations.</p>
 </div>
 </div>
 
